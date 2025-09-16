@@ -1,0 +1,14 @@
+node_modules
+dist
+server.log
+vite.log
+.pid_*
+.DS_Store
+*.db
+# Prisma local database files
+prisma/dev.db
+prisma/database.db
+# Prisma SQLite journal files
+prisma/*.db-journal
+# Keep environment variables out of version control
+.env

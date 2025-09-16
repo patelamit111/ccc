@@ -1,0 +1,158 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id            Int            @id @default(autoincrement())
+  name          String         @unique
+  emoji         String
+  description   String?
+  colorHex      String         @default("#3B82F6")
+  sortOrder     Int            @default(0)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  subcategories Subcategory[]
+}
+
+model Subcategory {
+  id            Int            @id @default(autoincrement())
+  categoryId    Int
+  name          String
+  emoji         String?
+  description   String?
+  typicalValue  Float?
+  sortOrder     Int            @default(0)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  category      Category       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  cardBenefits  CardBenefit[]
+  userBenefits  UserBenefit[]
+
+  @@unique([categoryId, name])
+}
+
+model CreditCard {
+  id                    Int            @id @default(autoincrement())
+  name                  String         @unique
+  issuer                String
+  annualFee             Float          @default(0)
+  imageUrl              String?
+  cardImageUrl          String?        // Card design image
+  applicationUrl        String?
+  cardNetwork           String?        // Visa/Mastercard/Amex/Discover
+  signupBonus           String?        // Welcome bonus details
+  bonusMinSpend         Float?         // Minimum spend requirement
+  bonusTimeframe        Int?           // Days to meet spend requirement
+  recommendedCreditScore String?       // Credit score range
+  isActive              Boolean        @default(true)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  cardBenefits          CardBenefit[]
+  userCards             UserCard[]
+}
+
+model CardBenefit {
+  id             Int            @id @default(autoincrement())
+  cardId         Int
+  subcategoryId  Int
+  benefitDetails String?
+  valueAmount    Float?
+  frequency      String?        // legacy
+  cadence        String?        // "monthly" | "quarterly" | "annual" | "one_time"
+  resetDay       Int?           // day of month benefits reset (1-28), monthly cadence
+  resetMonth     Int?           // month of year reset (1-12), annual cadence
+  enrollmentRequired Boolean     @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  card           CreditCard     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  subcategory    Subcategory    @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+
+  @@unique([cardId, subcategoryId])
+}
+
+model User {
+  id         Int         @id @default(autoincrement())
+  email      String      @unique
+  password   String?
+  name       String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  userCards  UserCard[]
+}
+
+model UserCard {
+  id                    Int           @id @default(autoincrement())
+  userId                Int
+  cardId                Int
+  acquiredDate          DateTime      @default(now())
+  cardOpenDate          DateTime      @default(now())
+  annualFeeDate         DateTime?     // Next annual fee due date
+  signupBonusDeadline   DateTime?     // Deadline for signup bonus
+  signupBonusCompleted  Boolean       @default(false)
+  notes                 String?       // User's personal notes
+  isActive              Boolean       @default(true)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card                  CreditCard    @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  userBenefits          UserBenefit[]
+  settings              UserCardSetting?
+
+  @@unique([userId, cardId])
+}
+
+model UserBenefit {
+  id              Int         @id @default(autoincrement())
+  userCardId      Int
+  subcategoryId   Int
+  isActivated     Boolean     @default(false)
+  lastUsedDate    DateTime?
+  expirationDate  DateTime?   // For time-limited benefits
+  usageCount      Int         @default(0)
+  maxUsage        Int?        // Maximum allowed usage
+  valueUsed       Float?      // Amount used (for credits)
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  userCard        UserCard    @relation(fields: [userCardId], references: [id], onDelete: Cascade)
+  subcategory     Subcategory @relation(fields: [subcategoryId], references: [id])
+
+  @@unique([userCardId, subcategoryId])
+}
+
+model UserCardSetting {
+  id                  Int      @id @default(autoincrement())
+  userCardId          Int      @unique
+  emailOptIn          Boolean  @default(true)
+  reminderOn          Boolean  @default(true)
+  perBenefitToggles   String?  // JSON string: { [cardBenefitId]: boolean }
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  userCard            UserCard @relation(fields: [userCardId], references: [id], onDelete: Cascade)
+}
+
+model ReminderEvent {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  userCardId   Int?
+  cardId       Int?
+  benefitId    Int?
+  type         String    // 'annual_fee' | 'credit' | 'enrollment' | 'rotating'
+  dueAt        DateTime
+  sent         Boolean   @default(false)
+  dismissed    Boolean   @default(false)
+  snoozedUntil DateTime?
+  meta         String?  // JSON string for extra info
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}

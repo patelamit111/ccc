@@ -1,0 +1,199 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply antialiased text-slate-900;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #fcfbfa;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+
+  * {
+    @apply selection:bg-purple-200 selection:text-purple-900;
+  }
+}
+
+@layer components {
+  .glassmorphism {
+    @apply backdrop-blur-lg bg-white/10 border border-white/20;
+  }
+
+  .card-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+
+  .card-gradient-amex {
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  }
+
+  .card-gradient-chase {
+    background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+  }
+
+  .card-gradient-capital-one {
+    background: linear-gradient(135deg, #dc2626 0%, #f87171 100%);
+  }
+
+  .card-gradient-citi {
+    background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+  }
+
+  .card-3d {
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+  }
+
+  .card-3d:hover {
+    transform: rotateY(15deg) rotateX(5deg);
+  }
+
+  .card-3d-container {
+    perspective: 1000px;
+  }
+
+  .card-3d-tilt {
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+    will-change: transform;
+  }
+
+  .card-3d-tilt:hover {
+    transform: rotateX(-10deg) rotateY(10deg) translateZ(10px);
+  }
+
+  .card-shine {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      transparent 40%,
+      rgba(255, 255, 255, 0.7) 50%,
+      transparent 60%,
+      transparent 100%
+    );
+    transition: left 0.5s ease;
+    pointer-events: none;
+  }
+
+  .card-3d-tilt:hover .card-shine {
+    left: 100%;
+  }
+
+  .benefit-pill {
+    @apply px-3 py-1 rounded-full text-sm font-medium transition-all duration-200;
+  }
+
+  .benefit-pill:hover {
+    @apply scale-105;
+  }
+
+  /* Rainbow Shadow Effects */
+  .rainbow-shadow {
+    position: relative;
+  }
+
+  .rainbow-shadow::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: linear-gradient(45deg,
+      #f54f4f,
+      #ff8041,
+      #edc74a,
+      #2e2af6,
+      #f54f4f
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .rainbow-shadow:hover::before {
+    opacity: 1;
+  }
+
+  .rainbow-shadow-xl {
+    box-shadow:
+      0 0 40px -10px rgba(245, 79, 79, 0.3),
+      0 0 40px -10px rgba(255, 128, 65, 0.3),
+      0 0 40px -10px rgba(237, 199, 74, 0.3),
+      0 0 40px -10px rgba(46, 42, 246, 0.3);
+  }
+
+  .rainbow-gradient {
+    background: linear-gradient(135deg,
+      #f54f4f 0%,
+      #ff8041 25%,
+      #edc74a 50%,
+      #2e2af6 75%,
+      #f54f4f 100%);
+    background-size: 400% 400%;
+    animation: rainbow-shift 8s ease infinite;
+  }
+
+  @keyframes rainbow-shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-xl border border-white/50;
+    box-shadow:
+      0 10px 40px -10px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .button-rainbow {
+    @apply relative overflow-hidden;
+    background: linear-gradient(135deg, #0d1221, #1a1f3a);
+    transition: all 0.3s ease;
+  }
+
+  .button-rainbow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+      #f54f4f,
+      #ff8041,
+      #edc74a,
+      #2e2af6);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .button-rainbow:hover::before {
+    opacity: 1;
+  }
+
+  .button-rainbow span {
+    @apply relative z-10;
+  }
+
+  .text-gradient-rainbow {
+    background: linear-gradient(135deg,
+      #f54f4f,
+      #ff8041,
+      #edc74a,
+      #2e2af6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 400% 400%;
+    animation: rainbow-shift 8s ease infinite;
+  }
+}
